@@ -1,25 +1,34 @@
-// ============================================================
-// 🎯 TAREFA: Crie o Repository<T> genérico!
-// ============================================================
-// IGUAL ao do professor (Pet Shop), mas vocês escrevem!
-//
-// import { readFile, writeFile } from "fs/promises";
-// import { IEntidade } from "../interfaces";
-// import { NotFoundError } from "../errors";
-//
-// export class JsonRepository<T extends IEntidade> {
-//   constructor(
-//     private arquivo: string,
-//     private fromJSON: (obj: any) => T  // ← função de conversão!
-//   ) {}
-//
-//   Métodos PRIVATE:
-//     carregar(): converte JSON → instâncias com this.fromJSON(obj)
-//     salvar(): JSON.stringify chama toJSON() automaticamente
-//
-//   Métodos PUBLIC:
-//     listarTodos, buscarPorId (throw NotFoundError),
-//     adicionar, atualizar, remover
-// }
-// ============================================================
-
+export class JsonRepository<T extends { id: number }> {
+    protected dados: T[] = [];
+  
+    listar(): T[] {
+      return this.dados;
+    }
+  
+    buscarPorId(id: number): T | undefined {
+      return this.dados.find(item => item.id === id);
+    }
+  
+    criar(item: T): T {
+      this.dados.push(item);
+      return item;
+    }
+  
+    atualizar(id: number, novoItem: T): T | undefined {
+      const indice = this.dados.findIndex(item => item.id === id);
+  
+      if (indice === -1) return undefined;
+  
+      this.dados[indice] = novoItem;
+      return novoItem;
+    }
+  
+    remover(id: number): boolean {
+      const indice = this.dados.findIndex(item => item.id === id);
+  
+      if (indice === -1) return false;
+  
+      this.dados.splice(indice, 1);
+      return true;
+    }
+  }
