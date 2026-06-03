@@ -1,15 +1,36 @@
-// ============================================================
-// 🎯 TAREFA: Crie o middleware de erro com 4 parâmetros!
-// ============================================================
-//
-// import { Request, Response, NextFunction } from "express";
-// import { AppError, ValidationError } from "../errors";
-//
-// 1. Se err instanceof ValidationError → 400 + erros[]
-// 2. Se err instanceof AppError → statusCode + mensagem
-// 3. Senão → console.error + 500
-//
-// ⚠️ ValidationError ANTES de AppError nos instanceof!
-// ⚠️ NUNCA enviar err.stack na resposta!
-// ============================================================
+import { Request, Response, NextFunction } from "express";
+import {
+  ValidationError,
+  NotFoundError,
+  ConflictError
+} from "../errors";
 
+export function errorHandler(
+  err: Error,
+  req: Request,
+  res: Response,
+  next: NextFunction
+) {
+
+  if (err instanceof ValidationError) {
+    return res.status(400).json({
+      erro: err.message
+    });
+  }
+
+  if (err instanceof NotFoundError) {
+    return res.status(404).json({
+      erro: err.message
+    });
+  }
+
+  if (err instanceof ConflictError) {
+    return res.status(409).json({
+      erro: err.message
+    });
+  }
+
+  return res.status(500).json({
+    erro: "Erro interno do servidor"
+  });
+}
