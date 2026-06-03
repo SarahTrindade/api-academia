@@ -1,26 +1,54 @@
-// ============================================================
-// 🎯 TAREFA: Crie o AlunoModel que HERDA do Repository!
-// ============================================================
-//
-// import { JsonRepository } from "../repositories/JsonRepository";
-// import { Aluno } from "../entities/Aluno";
-// import { CriarAlunoDTO, AtualizarAlunoDTO } from "../interfaces";
-//
-// export class AlunoModel extends JsonRepository<Aluno> {
-//   constructor() {
-//     super("dados/alunos.json", Aluno.fromJSON);
-//     // ↑ passa o caminho E a função de conversão!
-//   }
-//
-//   async criar(dados: CriarAlunoDTO): Promise<Aluno> {
-//     Aluno.validar(dados);  // validação na CLASSE!
-//     const aluno = new Aluno(0, dados.nome, dados.email, dados.plano, dados.mensalidade);
-//     return this.adicionar(aluno);
-//   }
-//
-//   async atualizarAluno(id, dados: AtualizarAlunoDTO): Promise<Aluno> {
-//     return this.atualizar(id, dados);
-//   }
-// }
-// ============================================================
+import { JsonRepository } from "../repositories/JsonRepository";
+import {
+  ValidationError,
+  NotFoundError,
+  ConflictError
+} from "../errors";
 
+export interface Aluno {
+  id: number;
+  nome: string;
+  idade: number;
+}
+
+class AlunoModel extends JsonRepository<Aluno> {
+
+  override criar(aluno: Aluno): Aluno {
+
+    if (!aluno.nome?.trim()) {
+      throw new ValidationError("Nome é obrigatório");
+    }
+
+    if (aluno.idade <= 0) {
+      throw new ValidationError("Idade inválida");
+    }
+
+    if (this.buscarPorId(aluno.id)) {
+      throw new ConflictError("ID já cadastrado");
+    }
+
+    return super.criar(aluno);
+  }
+
+  override atualizar(id: number, aluno: Aluno): Aluno {
+
+    const existente = this.buscarPorId(id);
+
+    if (!existente) {
+      throw new NotFoundError("Aluno não encontrado");
+    }
+
+    return super.atualizar(id, aluno)!;
+  }
+
+  override remover(id: number): boolean {
+
+    if (!this.buscarPorId(id)) {
+      throw new NotFoundError("Aluno não encontrado");
+    }
+
+    return super.remover(id);
+  }
+}
+
+export default new AlunoModel();
