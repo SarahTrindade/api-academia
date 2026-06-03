@@ -1,21 +1,71 @@
-// ============================================================
-// 🎯 TAREFA: Crie o Controller com try/catch + next(erro)!
-// ============================================================
-//
-// import { Request, Response, NextFunction } from "express";
-// import { AlunoModel } from "../models/alunoModel";
-// import { ApiResponse, AlunoParams, FiltroQuery, CriarAlunoDTO } from "../interfaces";
-// import { Aluno } from "../entities/Aluno";
-//
-// const model = new AlunoModel();
-//
-// 5 funções API (try/catch + next):
-//   listar:      model.listarTodos() + filtro por plano e ativo
-//   buscarPorId: model.buscarPorId(Number(req.params.id))
-//   criar:       model.criar(req.body as CriarAlunoDTO) → 201
-//   atualizar:   model.atualizarAluno(id, req.body)
-//   remover:     model.remover(id)
-//
-// O Model usa Aluno.validar() → throw. Controller NÃO valida!
-// ============================================================
+import { Request, Response, NextFunction } from "express";
+import alunoModel from "../models/alunoModel";
 
+export async function listar(
+  req: Request,
+  res: Response,
+  next: NextFunction
+) {
+  try {
+    res.json(alunoModel.listar());
+  } catch (error) {
+    next(error);
+  }
+}
+
+export async function buscarPorId(
+  req: Request,
+  res: Response,
+  next: NextFunction
+) {
+  try {
+    const id = Number(req.params.id);
+    res.json(alunoModel.buscarPorId(id));
+  } catch (error) {
+    next(error);
+  }
+}
+
+export async function criar(
+  req: Request,
+  res: Response,
+  next: NextFunction
+) {
+  try {
+    const aluno = alunoModel.criar(req.body);
+    res.status(201).json(aluno);
+  } catch (error) {
+    next(error);
+  }
+}
+
+export async function atualizar(
+  req: Request,
+  res: Response,
+  next: NextFunction
+) {
+  try {
+    const id = Number(req.params.id);
+    const aluno = alunoModel.atualizar(id, req.body);
+
+    res.json(aluno);
+  } catch (error) {
+    next(error);
+  }
+}
+
+export async function remover(
+  req: Request,
+  res: Response,
+  next: NextFunction
+) {
+  try {
+    const id = Number(req.params.id);
+
+    alunoModel.remover(id);
+
+    res.status(204).send();
+  } catch (error) {
+    next(error);
+  }
+}
